@@ -1,3 +1,86 @@
+# Online Bookstore — Kubernetes Deployment & Monitoring (AI316B Set A)
+
+- **Student Name:** Nikhil Kumar
+- **University Roll Number:** 2400291520159
+- **GitHub Repository (Fork):** https://github.com/Nikhijais/SSED-ESE-Set-A
+- **Submission Branch:** `2400291520159-Nikhil-Kumar`
+
+## Prerequisites
+
+- WSL2 Ubuntu with Docker Engine, `kubectl`, and Minikube (`v1.39.0`, Kubernetes `v1.37.0`)
+- Docker Hub account (`nikhil00038`)
+
+## Docker Images
+
+| Component | Image Tag | Registry Link |
+|---|---|---|
+| Frontend | `nikhil00038/bookstore-frontend:1.0.0` | https://hub.docker.com/r/nikhil00038/bookstore-frontend |
+| Backend | `nikhil00038/bookstore-backend:1.0.0` | https://hub.docker.com/r/nikhil00038/bookstore-backend |
+
+### Build and Push Commands
+
+```bash
+docker build -t nikhil00038/bookstore-frontend:1.0.0 ./frontend
+docker build -t nikhil00038/bookstore-backend:1.0.0 ./backend
+docker push nikhil00038/bookstore-frontend:1.0.0
+docker push nikhil00038/bookstore-backend:1.0.0
+```
+
+## Q1: Kubernetes Deployment (`bookstore` Namespace)
+
+1. Create the `bookstore` namespace:
+   ```bash
+   kubectl apply -f k8s/00-namespace.yaml
+   ```
+2. Create the PostgreSQL credentials Secret (never commit actual credentials to Git; see template in [k8s/02-secret.yaml](k8s/02-secret.yaml)):
+   ```bash
+   kubectl create secret generic bookstore-db-secret -n bookstore \
+     --from-literal=POSTGRES_USER=bookstore \
+     --from-literal=POSTGRES_PASSWORD='<STRONG_PASSWORD>' \
+     --dry-run=client -o yaml | kubectl apply -f -
+   ```
+3. Deploy ConfigMap, PVC, PostgreSQL, Backend, and Frontend:
+   ```bash
+   kubectl apply -f k8s/01-configmap.yaml \
+     -f k8s/03-database-pvc.yaml \
+     -f k8s/04-database.yaml \
+     -f k8s/05-backend.yaml \
+     -f k8s/06-frontend.yaml
+   ```
+
+### Application URL
+
+- **Minikube NodePort URL:** `http://192.168.49.2:30088`
+- **Local Port-Forward URL:** `http://localhost:8088`
+  ```bash
+  kubectl port-forward -n bookstore svc/frontend 8088:80
+  ```
+
+### Q1 Verification Commands
+
+```bash
+kubectl get pods -n bookstore
+kubectl get deploy -n bookstore
+kubectl get svc -n bookstore
+kubectl get pvc -n bookstore
+kubectl get configmap -n bookstore
+kubectl get secrets -n bookstore
+curl -s http://localhost:8088/api/books
+curl -i -X POST http://localhost:8088/api/orders -H "Content-Type: application/json" -d '{"bookIds":[1]}'
+```
+
+### Q1 Screenshots
+
+- Pods & Deployments: `screenshots/q1/01-pods.png`
+- Services, ConfigMap & Secret: `screenshots/q1/02-services.png`
+- Bound PVC: `screenshots/q1/03-pvc.png`
+- Docker Hub Registry Images: `screenshots/q1/04-registry-images.png`
+- Bookstore Catalogue: `screenshots/q1/05-bookstore-catalogue.png`
+- Demo Order Confirmation: `screenshots/q1/06-demo-order.png`
+- API Response (`GET /api/books`, `POST /api/orders`): `screenshots/q1/07-api-response.png`
+
+---
+
 # SET A — ESE Question Paper SSED (AI316B)
 
 ## Task: Deployment of Fullstack Applications in Kubernetes
